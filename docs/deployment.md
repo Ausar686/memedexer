@@ -35,8 +35,14 @@ docker compose logs -f bot
 On startup the bot migrates the database, registers its command menus, and
 starts polling. It logs a warning if it can't reach the owner (step 1.3).
 
-Updating to a newer version is the same command after `git pull`;
-migrations run automatically on start.
+To update, `git pull`, then rebuild without the layer cache, which would
+otherwise keep the Alpine packages, security fixes missing, from the
+first build:
+```bash
+docker compose build --pull --no-cache
+docker compose up -d
+```
+Migrations run automatically on start.
 
 ## 4. Use
 1. Add the bot to a group. The owner gets a DM with **Approve** / **Reject**.
@@ -76,7 +82,7 @@ The owner manages chats with `/chats` in the bot's DM.
   steps then get Docker's fallback, Google DNS, which some networks block.
   Build on the host network, then start without `--build`:
   ```bash
-  docker build --network host -f .docker/Dockerfile -t memedexer:latest .
+  docker build --network host --pull --no-cache -f .docker/Dockerfile -t memedexer:latest .
   docker compose up -d
   ```
   Compose's own build can't do this: `network: host` under `build:` needs a
