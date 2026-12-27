@@ -63,6 +63,8 @@ jobs:
           tags: memedexer:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # A cached `apk upgrade` layer would keep the Alpine packages from its first build; redo it every time.
+          no-cache-filters: runtime
       - name: Migrate a fresh database inside the image
         run: >-
           docker run --rm memedexer:ci python -c
