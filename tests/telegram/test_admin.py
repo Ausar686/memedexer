@@ -49,6 +49,16 @@ async def test_captions_on_and_off_for_current_topic(
     assert telegram.sent_texts(CHAT_ID) == ["Captioning is now on here.", "Captioning is now off here."]
 
 
+async def test_command_for_another_bot_is_ignored(
+    dispatcher: Dispatcher, bot: Bot, telegram: FakeTelegram, session: AsyncSession, sessionmaker: async_sessionmaker
+) -> None:
+    await seed_chat(session, enabled=False)
+
+    await command(dispatcher, bot, "/captions@other_bot on")
+
+    assert (await load(sessionmaker, Topic, (CHAT_ID, THREAD_ID))).captioning_enabled is False
+    assert telegram.sent_texts(CHAT_ID) == []
+
 async def test_non_admin_cannot_change_settings(
     dispatcher: Dispatcher, bot: Bot, telegram: FakeTelegram, session: AsyncSession, sessionmaker: async_sessionmaker
 ) -> None:
