@@ -16,7 +16,7 @@ from aiogram.methods import (
     SendVideo,
     TelegramMethod,
 )
-from aiogram.types import ChatFullInfo, ChatMemberMember, ChatMemberOwner, Message, User
+from aiogram.types import BotFullInfo, ChatFullInfo, ChatMemberMember, ChatMemberOwner, Message, User
 
 
 class FakeTelegram(BaseSession):
@@ -104,7 +104,26 @@ class FakeTelegram(BaseSession):
                 return ChatMemberOwner(user=user, is_anonymous=False)
             return ChatMemberMember(user=user)
         if isinstance(method, GetMe):
-            return User(id=42, is_bot=True, first_name="memedexer", username="memedexer_bot")
+            return BotFullInfo.model_validate(
+                {
+                    "id": 42,
+                    "is_bot": True,
+                    "first_name": "memedexer",
+                    "username": "memedexer_bot",
+                    "can_join_groups": True,
+                    "can_read_all_group_messages": True,
+                    "supports_guest_queries": False,
+                    "supports_inline_queries": False,
+                    "needs_inline_query_location": False,
+                    "can_connect_to_business": False,
+                    "has_main_web_app": False,
+                    "has_topics_enabled": False,
+                    "allows_users_to_create_topics": False,
+                    "has_topic_sidebar": False,
+                    "can_manage_bots": False,
+                    "supports_join_request_queries": False,
+                }
+            )
         if isinstance(method, GetChat):
             return ChatFullInfo.model_construct(id=method.chat_id, type="private")
         return True
