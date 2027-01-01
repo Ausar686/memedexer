@@ -26,9 +26,10 @@ def clip(
     out = io.BytesIO()
     with av.open(out, "w", format=container) as output:
         stream = output.add_stream(codec, rate=fps)
-        stream.width, stream.height, stream.pix_fmt = *size, "yuv420p"
+        codec_context = stream.codec_context
+        codec_context.width, codec_context.height, codec_context.pix_fmt = *size, "yuv420p"
         if pixel_aspect is not None:
-            stream.codec_context.sample_aspect_ratio = pixel_aspect
+            codec_context.sample_aspect_ratio = pixel_aspect
         for color in colors:
             picture = PIL.Image.new("RGB", size, color)
             if text:
